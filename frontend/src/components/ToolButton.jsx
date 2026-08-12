@@ -1,6 +1,6 @@
-function ToolButton({ title }) {
+function ToolButton({ title, onClick }) {
   return (
-    <button>
+    <button onClick={onClick}>
       {title}
     </button>
   );
