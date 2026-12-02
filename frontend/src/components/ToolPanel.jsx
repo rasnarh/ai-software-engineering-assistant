@@ -1,9 +1,6 @@
 import ToolButton from "./ToolButton";
 
-function ToolPanel() {
-  function handleToolClick(toolName) {
-    console.log(`${toolName} clicked`);
-  }
+function ToolPanel({ selectedTool, onSelectTool }) {
 
   return (
     <section>
@@ -11,22 +8,26 @@ function ToolPanel() {
 
       <ToolButton
         title="AI Chat"
-        onClick={() => handleToolClick("AI Chat")}
+        active={selectedTool === "chat"}
+        onClick={() => onSelectTool("chat")}
       />
 
       <ToolButton
         title="Explain Code"
-        onClick={() => handleToolClick("Explain Code")}
+        active={selectedTool === "explain-code"}
+        onClick={() => onSelectTool("explain-code")}
       />
 
       <ToolButton
         title="Generate Documentation"
-        onClick={() => handleToolClick("Generate Documentation")}
+        active={selectedTool === "generate-documentation"}
+        onClick={() => onSelectTool("generate-documentation")}
       />
 
       <ToolButton
         title="Debug Code"
-        onClick={() => handleToolClick("Debug Code")}
+        active={selectedTool === "debug"}
+        onClick={() => onSelectTool("debug")}
       />
     </section>
   );
