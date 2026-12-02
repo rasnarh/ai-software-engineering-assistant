@@ -22,6 +22,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "https://ai-software-engineering-assistant.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -46,6 +47,7 @@ def _code_context(request: AgentRequest) -> str:
         return "No code was supplied. Add a code sample for a more targeted result."
 
     lines = len(request.code.splitlines())
+
     return (
         f"The submitted {request.language} sample contains "
         f"approximately {lines} line(s)."
@@ -113,7 +115,6 @@ async def run_agent(tool: str, request: AgentRequest) -> AgentResponse:
     try:
         if os.getenv("AI_PROVIDER", "ollama").lower() == "ollama":
             ai_response = await run_ollama_agent(tool, request)
-            
         else:
             ai_response = await run_ai_agent(tool, request)
 
