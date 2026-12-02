@@ -1,4 +1,7 @@
 import httpx
+import os
+
+from ai_service import run_ai_agent
 from ollama_service import run_ollama_agent
 
 from typing import Literal
@@ -6,8 +9,6 @@ from typing import Literal
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-
-
 
 
 app = FastAPI(
@@ -18,7 +19,10 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -40,15 +44,20 @@ class AgentResponse(BaseModel):
 def _code_context(request: AgentRequest) -> str:
     if not request.code.strip():
         return "No code was supplied. Add a code sample for a more targeted result."
+
     lines = len(request.code.splitlines())
-    return f"The submitted {request.language} sample contains approximately {lines} line(s)."
+    return (
+        f"The submitted {request.language} sample contains "
+        f"approximately {lines} line(s)."
+    )
 
 
 def run_demo_agent(tool: str, request: AgentRequest) -> str:
     context = _code_context(request)
+
     if tool == "chat":
         return (
-            f"Here is a software-engineering response to your question:\n\n"
+            "Here is a software-engineering response to your question:\n\n"
             f"{request.prompt.strip()}\n\n"
             "Suggested approach:\n"
             "1. Clarify the expected behavior and inputs.\n"
@@ -56,17 +65,19 @@ def run_demo_agent(tool: str, request: AgentRequest) -> str:
             "3. Add a happy-path test and an edge-case test.\n"
             "4. Review error handling before deploying."
         )
+
     if tool == "explain-code":
         return (
             f"Code explanation ({request.language})\n\n"
             f"{context}\n"
-            "The assistant would break the sample into its inputs, main operations, "
-            "outputs, dependencies, and possible side effects.\n\n"
+            "The assistant would break the sample into its inputs, main "
+            "operations, outputs, dependencies, and possible side effects.\n\n"
             "What to review next:\n"
             "- Confirm the function names describe their responsibilities.\n"
             "- Validate inputs before processing them.\n"
             "- Add a short example showing expected output."
         )
+
     if tool == "generate-documentation":
         return (
             f"Documentation draft ({request.language})\n\n"
@@ -77,6 +88,7 @@ def run_demo_agent(tool: str, request: AgentRequest) -> str:
             "Output: Describe the return value and possible errors.\n"
             "Example: Add a minimal usage example and expected result."
         )
+
     return (
         f"Debugging review ({request.language})\n\n"
         f"{context}\n"
@@ -88,17 +100,22 @@ def run_demo_agent(tool: str, request: AgentRequest) -> str:
         f"Reported issue: {request.prompt.strip()}"
     )
 
+
 async def run_agent(tool: str, request: AgentRequest) -> AgentResponse:
     """
-    Run the selected assistant tool using the local Ollama model.
+    Run the selected assistant tool using the configured AI provider.
 
-    Ollama is attempted first. If the local model is unavailable, the
-    application returns the existing demo response so the interface remains
-    usable and clearly identifies the result as demo mode.
+    Local development uses Ollama by default. Online deployment can use
+    Gemini. If the configured provider is unavailable, the application
+    returns a clearly labeled demo response.
     """
 
     try:
-        ai_response = await run_ollama_agent(tool, request)
+        if os.getenv("AI_PROVIDER", "ollama").lower() == "ollama":
+            ai_response = await run_ollama_agent(tool, request)
+            
+        else:
+            ai_response = await run_ai_agent(tool, request)
 
         return AgentResponse(
             tool=tool,
@@ -110,13 +127,14 @@ async def run_agent(tool: str, request: AgentRequest) -> AgentResponse:
         return AgentResponse(
             tool=tool,
             response=(
-                "The local Ollama model is unavailable. "
+                "The configured AI provider is unavailable. "
                 "This demonstration response was generated instead:\n\n"
                 f"{run_demo_agent(tool, request)}"
             ),
             mode="demo",
         )
-    
+
+
 @app.get("/")
 def read_root():
     return {
@@ -129,7 +147,7 @@ def health():
     return {
         "status": "healthy",
         "application": "AI Software Engineering Assistant",
-        "version": "0.1.0"
+        "version": "0.1.0",
     }
 
 
@@ -140,8 +158,8 @@ def about():
         "developer": "Rasna Husain",
         "course": "CST 499 – Computer Science Capstone",
         "backend": "FastAPI",
-        "frontend": "React (Coming Soon)",
-        "ai": "Claude API (Coming Soon)"
+        "frontend": "React",
+        "ai": "Ollama locally; Gemini for online deployment",
     }
 
 

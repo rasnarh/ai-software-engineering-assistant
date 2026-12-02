@@ -50,8 +50,7 @@ def test_chat_uses_demo_mode_when_ollama_is_unavailable(monkeypatch):
     assert data["mode"] == "demo"
 
     # The response should explain that the local model was unavailable.
-    assert "local Ollama model is unavailable" in data["response"]
-
+    assert "configured AI provider is unavailable" in data["response"]
 
 def test_chat_returns_ai_mode_when_ollama_succeeds(monkeypatch):
     """

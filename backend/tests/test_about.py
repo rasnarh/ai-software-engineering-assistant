@@ -33,5 +33,5 @@ def test_about_endpoint():
 
     # Confirm the main technologies are listed.
     assert data["backend"] == "FastAPI"
-    assert data["frontend"] == "React (Coming Soon)"
-    assert data["ai"] == "Claude API (Coming Soon)"
+    assert data["frontend"] == "React"
+    assert data["ai"] == "Ollama locally; Gemini for online deployment"
