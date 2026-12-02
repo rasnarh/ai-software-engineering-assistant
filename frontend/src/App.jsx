@@ -4,6 +4,8 @@ import Header from "./components/Header";
 import ToolPanel from "./components/ToolPanel";
 import "./App.css";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
+
 function App() {
   // Demo authentication state.
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -21,8 +23,6 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Demo login for the capstone presentation.
-  // It accepts any non-empty username and does not store passwords.
   function handleLogin(event) {
     event.preventDefault();
 
@@ -36,7 +36,6 @@ function App() {
     setLoginError("");
   }
 
-  // Ends the current demo session.
   function handleLogout() {
     setIsAuthenticated(false);
     setUsername("");
@@ -44,7 +43,6 @@ function App() {
   }
 
   async function runTool() {
-    // Prevent empty requests from reaching the backend or LLM.
     if (!prompt.trim()) {
       setError("Describe your question, task, or issue first.");
       return;
@@ -56,8 +54,7 @@ function App() {
     setResponseMode("demo");
 
     try {
-      // Send the selected tool and user input to FastAPI.
-      const result = await fetch(`/api/${tool}`, {
+      const result = await fetch(`${API_BASE_URL}/${tool}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -70,7 +67,6 @@ function App() {
       });
 
       if (!result.ok) {
-        // Read detailed validation information returned by FastAPI.
         const errorData = await result.json().catch(() => null);
 
         const detail =
@@ -83,14 +79,12 @@ function App() {
 
       const data = await result.json();
 
-      // Display the generated response and identify AI or Demo mode.
       setResponse(data.response);
       setResponseMode(data.mode);
     } catch (requestError) {
-      // Give users a clearer message when the backend cannot be reached.
       const message =
         requestError.message === "Failed to fetch"
-          ? "The backend is not reachable. Make sure FastAPI is running on port 8000."
+          ? "The backend is not reachable. Make sure the FastAPI server is running."
           : requestError.message;
 
       setError(message);
@@ -99,7 +93,6 @@ function App() {
     }
   }
 
-  // Display the login screen before showing the assistant.
   if (!isAuthenticated) {
     return (
       <main className="login-page">
