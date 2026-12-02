@@ -17,7 +17,7 @@ async def run_ai_agent(tool: str, request: Any) -> str:
     Choose the AI provider using the AI_PROVIDER environment variable.
 
     Local development defaults to Ollama.
-    Online deployment can use Gemini.
+    Online deployment uses Gemini when configured.
     """
 
     provider = os.getenv("AI_PROVIDER", "ollama").lower()
@@ -40,13 +40,21 @@ async def run_gemini_agent(tool: str, request: Any) -> str:
     user_message = build_user_message(tool, request)
 
     payload = {
-        "system_instruction": {
-            "parts": [{"text": system_instruction}],
+        "systemInstruction": {
+            "parts": [
+                {
+                    "text": system_instruction,
+                }
+            ],
         },
         "contents": [
             {
                 "role": "user",
-                "parts": [{"text": user_message}],
+                "parts": [
+                    {
+                        "text": user_message,
+                    }
+                ],
             }
         ],
     }
