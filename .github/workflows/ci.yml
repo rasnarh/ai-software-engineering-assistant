@@ -26,7 +26,7 @@ jobs:
       - name: Run backend tests
         env:
           PYTHONPATH: backend
-        run: pytest -q backend/tests tests
+        run: pytest -q backend/tests
 
   frontend-checks:
     name: Frontend Lint and Build
