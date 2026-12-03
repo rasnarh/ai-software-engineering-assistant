@@ -54,3 +54,13 @@ The local model used was:
 
 ```text
 qwen2.5-coder:7b
+
+## CI/CD Automation Completed
+
+- Added a GitHub Actions workflow at `.github/workflows/ci.yml`.
+- Backend tests run automatically on pushes to `main`.
+- Frontend ESLint checks run automatically.
+- Frontend production builds run automatically.
+- Fixed a duplicate test-file collection issue.
+- Verified the successful workflow run on GitHub Actions.
+- Final CI result: backend tests, frontend lint, and frontend build all passed.
