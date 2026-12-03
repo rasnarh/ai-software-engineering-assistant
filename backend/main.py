@@ -1,14 +1,13 @@
-import httpx
 import os
-
-from ai_service import run_ai_agent
-from ollama_service import run_ollama_agent
-
 from typing import Literal
 
+import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+from ai_service import run_ai_agent
+from ollama_service import run_ollama_agent
 
 
 app = FastAPI(
@@ -105,18 +104,23 @@ def run_demo_agent(tool: str, request: AgentRequest) -> str:
 
 async def run_agent(tool: str, request: AgentRequest) -> AgentResponse:
     """
-    Run the selected assistant tool using the configured AI provider.
+    Use Ollama locally or Gemini online.
 
-    Local development uses Ollama by default. Online deployment can use
-    Gemini. If the configured provider is unavailable, the application
-    returns a clearly labeled demo response.
+    If the configured AI provider fails, return a Demo response
+    and print the actual error in the Render logs for debugging.
     """
 
+    provider = os.getenv("AI_PROVIDER", "ollama").strip().lower()
+
     try:
-        if os.getenv("AI_PROVIDER", "ollama").lower() == "ollama":
+        if provider == "ollama":
             ai_response = await run_ollama_agent(tool, request)
-        else:
+        elif provider == "gemini":
             ai_response = await run_ai_agent(tool, request)
+        else:
+            raise RuntimeError(
+                f"Unsupported AI_PROVIDER value: {provider}"
+            )
 
         return AgentResponse(
             tool=tool,
@@ -124,7 +128,9 @@ async def run_agent(tool: str, request: AgentRequest) -> AgentResponse:
             mode="ai",
         )
 
-    except (httpx.HTTPError, RuntimeError):
+    except (httpx.HTTPError, RuntimeError) as error:
+        print(f"AI provider error: {error}", flush=True)
+
         return AgentResponse(
             tool=tool,
             response=(
