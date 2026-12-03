@@ -1,59 +1,89 @@
 # AI Software Engineering Assistant
 
-An AI-powered web application that assists developers with code explanation,
-documentation generation, debugging assistance, and software-engineering
-guidance. The current MVP runs in demo mode so it can be demonstrated without
-an API key; the agent layer is isolated in the backend for a future Claude API
-integration.
+An AI-powered web application that helps developers explain code, generate documentation, analyze bugs, answer technical questions, and receive software-engineering guidance.
+
+## Live Application
+
+Frontend: https://ai-software-engineering-assistant.vercel.app
+
+Backend API: https://ai-software-engineering-assistant-1.onrender.com
 
 ## Features
 
-- AI software-engineering chat guidance
-- Code explanation workflow
-- Documentation draft generation
-- Debugging review workflow
-- Language selection and optional code input
-- FastAPI request validation and CORS configuration
-- React/Vite frontend
+- AI Chat for software-engineering questions
+- Code explanation
+- Documentation generation
+- Debugging assistance
+- Multiple programming-language selection
+- Code sample input
+- AI response mode indicator
+- Demo fallback response when the AI provider is unavailable
+- Responsive React interface
+- FastAPI backend
+- Gemini API integration for online deployment
+- Ollama integration for local development
+- Automated backend testing
+- Frontend linting and production builds
+- GitHub Actions CI workflow
+- Cloud deployment through Vercel and Render
 
-## Run locally
-
-### Backend
-
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
-```
+## Technology Stack
 
 ### Frontend
 
-In a second terminal:
+- React
+- JavaScript
+- Vite
+- ESLint
+- Vercel
+
+### Backend
+
+- Python
+- FastAPI
+- Uvicorn
+- Pydantic
+- HTTPX
+- Pytest
+- Render
+
+### Artificial Intelligence
+
+- Google Gemini API for online deployment
+- Ollama for local development
+- Prompt-based software-engineering assistance
+
+## How It Works
+
+The user selects an assistant tool, enters a question, optionally provides a code sample, and selects a programming language.
+
+The React frontend sends the request to the FastAPI backend. The backend selects the configured AI provider and sends the request to Gemini or Ollama. The response is returned to the frontend and displayed as either AI mode or demo mode.
+
+## Available Assistant Tools
+
+### AI Chat
+
+Answers general software-engineering questions and provides development guidance.
+
+### Explain Code
+
+Explains the purpose, inputs, logic, outputs, dependencies, and possible edge cases in a code sample.
+
+### Generate Documentation
+
+Creates a documentation draft describing the purpose, inputs, process, output, errors, and usage examples.
+
+### Debug Code
+
+Provides debugging suggestions, investigation steps, possible causes, and regression-testing recommendations.
+
+## Local Development
+
+### Backend
+
+From the project root:
 
 ```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open the local Vite URL shown in the terminal. The frontend expects the API at
-`http://localhost:8000`.
-
-## API endpoints
-
-- `GET /health` - service health check
-- `POST /chat` - general software-engineering guidance
-- `POST /explain-code` - code explanation workflow
-- `POST /generate-documentation` - documentation draft workflow
-- `POST /debug` - debugging review workflow
-
-Each tool accepts JSON with `prompt`, optional `code`, and optional `language`.
-
-## Scope note
-
-The MVP uses a deterministic demo agent so the application remains safe and
-reproducible for evaluation. A production release should add authenticated
-provider calls, secret management, automated tests, rate limiting, and
-deployment configuration.
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+PYTHONPATH=backend uvicorn backend.main:app --reload
